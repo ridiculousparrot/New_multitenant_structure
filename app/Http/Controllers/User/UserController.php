@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers\User;
 
+use App\Actions\User\RegisterUserAction;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\RegisterRequest;
+use App\Http\Requests\RegisterUserRequest;
 use App\Http\Requests\user\requests\NewCodeRequest;
 use App\Http\Requests\user\requests\ShowRequest;
 use App\Http\Requests\user\requests\UserLoginRequest as RequestsUserLoginRequest;
@@ -12,25 +13,26 @@ use App\Models\Company;
 use App\Models\Module;
 use App\Models\Permission;
 use App\Models\User;
+use App\Traits\ApiResponse;
 use Illuminate\Support\Facades\Hash;
+use Symfony\Component\HttpFoundation\Response;
+
 
 class UserController extends Controller
 {
-    public function register(RegisterRequest $request)
-    {
-        $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password_hash' => Hash::make($request->password),
-            'company_id' => $request->company_id ?? null,
-            'type' => false,
-        ]);
+     use ApiResponse;
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Usuário registrado com sucesso!',
-            'user' => $user
-        ], 201);
+    public function register(
+        RegisterUserRequest $request,
+        RegisterUserAction $action
+    ) {
+        $user = $action->execute($request->validated());
+
+        return $this->success(
+            message: 'Usuário registrado com sucesso!',
+            data: $user,
+            status: Response::HTTP_CREATED
+        );
     }
 
     public function login(RequestsUserLoginRequest $request)
