@@ -30,4 +30,5 @@ trait ApiResponse
         ], $status);
     }
 }
+
 ?>
